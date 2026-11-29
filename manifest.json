@@ -1,0 +1,14 @@
+{
+    "display_name": "Reminara — Intelligent Memory",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "jellysilly",
+    "version": "0.5.0",
+    "homePage": "https://github.com/jellysilly/Reminara",
+    "auto_update": true,
+    "minimum_client_version": "1.13.0",
+    "generate_interceptor": "reminaraInterceptor"
+}
