@@ -121,13 +121,16 @@ function renderField(f) {
     const id = `rm-f-${f.key}`;
     const v = valueFor(f.key);
     const hint = t(`hint.${f.key}`);
-    const hintHtml = hint !== `hint.${f.key}` ? `<i class="fa-solid fa-circle-question rm-hint" title="${escapeHtml(hint)}" tabindex="0" aria-label="${escapeHtml(hint)}"></i>` : '';
+    const hasHint = hint !== `hint.${f.key}`;
+    // The "?" is a real button outside the <label>: tapping it must show the hint, not toggle the setting.
+    const hintBtn = hasHint ? `<button type="button" class="rm-hint" data-hint="${f.key}" aria-expanded="false" aria-controls="rm-h-${f.key}" title="${escapeHtml(hint)}" aria-label="${escapeHtml(t('panel.showHint'))}"><i class="fa-solid fa-circle-question"></i></button>` : '';
+    const hintText = hasHint ? `<div class="rm-hint-text" id="rm-h-${f.key}" hidden>${escapeHtml(hint)}</div>` : '';
     const chatOnly = scope === 'chat' && !CHAT_OVERRIDABLE.includes(f.key);
     const dis = chatOnly ? 'disabled' : '';
     const ov = scope === 'chat' && isOverridden(f.key) ? '<span class="rm-dot" title="' + escapeHtml(t('panel.overridden')) + '"></span>' : '';
-    const label = `<span class="rm-field-label">${escapeHtml(t(`set.${f.key}`))}${ov}${hintHtml}</span>`;
+    const labelText = `<span class="rm-field-label">${escapeHtml(t(`set.${f.key}`))}${ov}</span>`;
     if (f.type === 'checkbox') {
-        return `<label class="rm-field rm-field--check checkbox_label" for="${id}"><input id="${id}" type="checkbox" data-key="${f.key}" ${v ? 'checked' : ''} ${dis}>${label}</label>`;
+        return `<div class="rm-field rm-field--check"><label class="checkbox_label" for="${id}"><input id="${id}" type="checkbox" data-key="${f.key}" ${v ? 'checked' : ''} ${dis}>${labelText}</label>${hintBtn}</div>${hintText}`;
     }
     let control;
     if (f.type === 'select') {
@@ -140,7 +143,7 @@ function renderField(f) {
         control = `<input id="${id}" class="text_pole" type="${f.type === 'number' ? 'number' : 'text'}" ${attrs} data-key="${f.key}" value="${escapeHtml(v ?? '')}" ${dis}>`;
     }
     const wide = f.type === 'textarea' || f.type === 'text' ? ' rm-field--wide' : '';
-    return `<div class="rm-field${wide}"><label for="${id}">${label}</label><div class="rm-control">${control}${f.suffix ? `<span class="rm-suffix">${escapeHtml(f.suffix)}</span>` : ''}</div></div>`;
+    return `<div class="rm-field${wide}"><div class="rm-field-head"><label for="${id}">${labelText}</label>${hintBtn}</div><div class="rm-control">${control}${f.suffix ? `<span class="rm-suffix">${escapeHtml(f.suffix)}</span>` : ''}</div></div>${hintText}`;
 }
 
 function renderSection(sec) {
@@ -401,6 +404,16 @@ function bind() {
         } else {
             renderTopOnly();
         }
+    });
+
+    $root.on('click', '.rm-hint', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const box = $root.find(`#rm-h-${this.dataset.hint}`);
+        const open = box.prop('hidden');
+        box.prop('hidden', !open);
+        this.setAttribute('aria-expanded', String(open));
+        this.classList.toggle('is-open', open);
     });
 
     $root.on('click', '[data-mode]', function () {
